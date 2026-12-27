@@ -30,7 +30,11 @@
   text-align:center;
 }
 
-    .stats{display:flex;gap:10px}.stat{flex:1;background:#f0f5f1;padding:13px;border-radius:12px}
+    .stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}.stat{flex:1;background:#f0f5f1;padding:13px;border-radius:12px}
     .stat strong{display:block;font-size:25px;color:#176b46}
     input{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:10px;font-size:16px;margin:8px 0}
     footer{text-align:center;color:#6c786f;font-size:12px;padding:20px}
@@ -204,7 +208,7 @@ async function refresh(){
     document.getElementById("total").textContent = r.total ?? 0;
     document.getElementById("open").textContent = r.open ?? 0;
     document.getElementById("closed").textContent = r.closed ?? 0;
-
+    document.getElementById("inPlant").textContent = r.inPlant ?? 0;
     console.log("Resumen actualizado:", r);
 
   } catch(e) {
