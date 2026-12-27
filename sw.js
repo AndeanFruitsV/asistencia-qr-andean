@@ -1,4 +1,4 @@
-const CACHE_NAME = "asistencia-qr-v4";
+const CACHE_NAME = "asistencia-qr-v5";
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(["./", "./index.html", "./manifest.webmanifest"])));
   self.skipWaiting();
