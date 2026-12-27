@@ -160,13 +160,42 @@
   SELECCIONAR COLABORADORES (0)
 </button>
 
-<div id="panelColaboradores" style="display:none; margin-top:12px;">
+<div id="panelColaboradores" style="
+  display:none;
+  margin-top:12px;
+  padding:15px;
+  border:1px solid #dce5df;
+  border-radius:12px;
+  background:#f8faf9;
+  box-shadow:0 3px 10px rgba(0,0,0,0.05);
+"><div style="
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+">
+  <strong style="font-size:14px;color:#263b30;">
+    PERSONAL DISPONIBLE
+  </strong>
+  <span style="font-size:11px;color:#64748b;">
+    Selecciona uno o varios
+  </span>
+</div>
 
-  <input
-    type="text"
-    id="buscarColaborador"
-    placeholder="Buscar por nombre o DNI..."
-  >
+<input
+  type="text"
+  id="buscarColaborador"
+  placeholder="Buscar por nombre o DNI..."
+  style="
+    width:100%;
+    box-sizing:border-box;
+    padding:11px;
+    border:1px solid #d5ded8;
+    border-radius:9px;
+    outline:none;
+    margin-bottom:8px;
+  "
+>
 
   <div style="display:flex; gap:8px; margin:10px 0;">
     <button type="button" id="seleccionarTodos">
@@ -375,7 +404,7 @@ document.getElementById("stop").onclick=async()=>{
 document.getElementById("manual").onclick=()=>register(document.getElementById("dni").value);
 document.getElementById("refresh").onclick=refresh;
   let colaboradoresDisponibles = [];
-  document.getElementById("toggleColaboradores")
+ document.getElementById("toggleColaboradores")
   .addEventListener("click", () => {
     const panel = document.getElementById("panelColaboradores");
 
@@ -383,6 +412,19 @@ document.getElementById("refresh").onclick=refresh;
 
     panel.style.display = abierto ? "none" : "block";
   });
+
+document.addEventListener("click", (event) => {
+  const panel = document.getElementById("panelColaboradores");
+  const boton = document.getElementById("toggleColaboradores");
+
+  if (
+    panel.style.display !== "none" &&
+    !panel.contains(event.target) &&
+    !boton.contains(event.target)
+  ) {
+    panel.style.display = "none";
+  }
+});
 let colaboradoresSeleccionados = new Set();
 
 async function cargarColaboradores() {
@@ -425,34 +467,57 @@ function mostrarColaboradores() {
   }
 
   filtrados.forEach(p => {
-    const etiqueta = document.createElement("label");
-    etiqueta.style.display = "flex";
-    etiqueta.style.alignItems = "center";
-    etiqueta.style.gap = "8px";
-    etiqueta.style.padding = "7px 0";
-    etiqueta.style.cursor = "pointer";
+const etiqueta = document.createElement("label");
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.value = p.dni;
-    checkbox.checked = colaboradoresSeleccionados.has(p.dni);
+etiqueta.style.display = "flex";
+etiqueta.style.alignItems = "center";
+etiqueta.style.gap = "12px";
+etiqueta.style.padding = "12px";
+etiqueta.style.marginBottom = "8px";
+etiqueta.style.border = "1px solid #e2e8f0";
+etiqueta.style.borderRadius = "10px";
+etiqueta.style.background = "#ffffff";
+etiqueta.style.cursor = "pointer";
 
-    checkbox.addEventListener("change", () => {
-      if (checkbox.checked) {
-        colaboradoresSeleccionados.add(p.dni);
-      } else {
-        colaboradoresSeleccionados.delete(p.dni);
-      }
+const checkbox = document.createElement("input");
+checkbox.type = "checkbox";
+checkbox.value = p.dni;
+checkbox.checked = colaboradoresSeleccionados.has(p.dni);
+checkbox.style.width = "18px";
+checkbox.style.height = "18px";
+checkbox.style.accentColor = "#21834b";
 
-      actualizarContadorColaboradores();
-    });
+checkbox.addEventListener("change", () => {
+  if (checkbox.checked) {
+    colaboradoresSeleccionados.add(p.dni);
+  } else {
+    colaboradoresSeleccionados.delete(p.dni);
+  }
 
-    const texto = document.createElement("span");
-    texto.textContent = p.nombre + " - DNI: " + p.dni;
+  actualizarContadorColaboradores();
+});
 
-    etiqueta.appendChild(checkbox);
-    etiqueta.appendChild(texto);
-    lista.appendChild(etiqueta);
+const texto = document.createElement("div");
+texto.style.display = "flex";
+texto.style.flexDirection = "column";
+texto.style.gap = "3px";
+
+const nombre = document.createElement("strong");
+nombre.textContent = p.nombre;
+nombre.style.fontSize = "13px";
+nombre.style.color = "#263238";
+
+const detalle = document.createElement("span");
+detalle.textContent = "DNI: " + p.dni + " · " + p.categoria;
+detalle.style.fontSize = "11px";
+detalle.style.color = "#64748b";
+
+texto.appendChild(nombre);
+texto.appendChild(detalle);
+
+etiqueta.appendChild(checkbox);
+etiqueta.appendChild(texto);
+lista.appendChild(etiqueta);
   });
 
   actualizarContadorColaboradores();
