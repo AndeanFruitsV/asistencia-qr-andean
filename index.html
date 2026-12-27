@@ -137,8 +137,35 @@
       <option value="PDF">PDF</option>
       <option value="EXCEL">EXCEL</option>
     </select>
+<label><strong>Colaboradores</strong></label>
 
-    <button id="downloadReport">DESCARGAR REPORTE</button>
+<input
+  type="text"
+  id="buscarColaborador"
+  placeholder="Buscar por nombre o DNI..."
+>
+
+<div style="display:flex; gap:12px; margin:10px 0;">
+  <button type="button" id="seleccionarTodos">
+    SELECCIONAR TODOS
+  </button>
+
+  <button type="button" id="limpiarSeleccion">
+    LIMPIAR
+  </button>
+</div>
+
+<div id="contadorColaboradores" style="margin:8px 0;">
+  0 colaboradores seleccionados
+</div>
+
+<div
+  id="listaColaboradores"
+  style="max-height:250px; overflow-y:auto; border:1px solid #ccc; padding:10px; border-radius:8px;"
+>
+  Cargando colaboradores...
+</div>
+    <button id="downloadReport">OBTENER REPORTE</button>
     <div id="reportStatus" class="muted" style="margin-top:12px;text-align:center"></div>
   </section>
   <section class="card">
@@ -318,6 +345,109 @@ document.getElementById("stop").onclick=async()=>{
 };
 document.getElementById("manual").onclick=()=>register(document.getElementById("dni").value);
 document.getElementById("refresh").onclick=refresh;
+  let colaboradoresDisponibles = [];
+let colaboradoresSeleccionados = new Set();
+
+async function cargarColaboradores() {
+  const lista = document.getElementById("listaColaboradores");
+
+  lista.textContent = "Cargando colaboradores...";
+
+  try {
+    const result = await api({
+      action: "colaboradores"
+    });
+
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "No se pudo cargar el personal.");
+    }
+
+    colaboradoresDisponibles = result.colaboradores || [];
+
+    mostrarColaboradores();
+
+  } catch (error) {
+    lista.textContent = "Error al cargar: " + error.message;
+  }
+}
+
+function mostrarColaboradores() {
+  const lista = document.getElementById("listaColaboradores");
+  const busqueda = document.getElementById("buscarColaborador")
+    .value.trim().toLowerCase();
+
+  lista.innerHTML = "";
+
+  const filtrados = colaboradoresDisponibles.filter(p =>
+    p.nombre.toLowerCase().includes(busqueda) ||
+    p.dni.toLowerCase().includes(busqueda)
+  );
+
+  if (filtrados.length === 0) {
+    lista.textContent = "No se encontraron colaboradores.";
+  }
+
+  filtrados.forEach(p => {
+    const etiqueta = document.createElement("label");
+    etiqueta.style.display = "flex";
+    etiqueta.style.alignItems = "center";
+    etiqueta.style.gap = "8px";
+    etiqueta.style.padding = "7px 0";
+    etiqueta.style.cursor = "pointer";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = p.dni;
+    checkbox.checked = colaboradoresSeleccionados.has(p.dni);
+
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        colaboradoresSeleccionados.add(p.dni);
+      } else {
+        colaboradoresSeleccionados.delete(p.dni);
+      }
+
+      actualizarContadorColaboradores();
+    });
+
+    const texto = document.createElement("span");
+    texto.textContent = p.nombre + " - DNI: " + p.dni;
+
+    etiqueta.appendChild(checkbox);
+    etiqueta.appendChild(texto);
+    lista.appendChild(etiqueta);
+  });
+
+  actualizarContadorColaboradores();
+}
+
+function actualizarContadorColaboradores() {
+  const contador = document.getElementById("contadorColaboradores");
+
+  contador.textContent =
+    colaboradoresSeleccionados.size +
+    " colaboradores seleccionados";
+}
+
+document.getElementById("buscarColaborador")
+  .addEventListener("input", mostrarColaboradores);
+
+document.getElementById("seleccionarTodos")
+  .addEventListener("click", () => {
+    colaboradoresDisponibles.forEach(p =>
+      colaboradoresSeleccionados.add(p.dni)
+    );
+
+    mostrarColaboradores();
+  });
+
+document.getElementById("limpiarSeleccion")
+  .addEventListener("click", () => {
+    colaboradoresSeleccionados.clear();
+    mostrarColaboradores();
+  });
+
+cargarColaboradores();
   async function downloadReport() {
   const btn = document.getElementById("downloadReport");
   const status = document.getElementById("reportStatus");
@@ -337,14 +467,16 @@ document.getElementById("refresh").onclick=refresh;
   status.textContent = "Procesando información...";
 
   try {
-    const result = await api({
-      action: "report",
-      startDate,
-      endDate,
-      category,
-      format
-    });
-
+const result = await api({
+  action: "report",
+  startDate,
+  endDate,
+  category,
+  format,
+colaboradores: JSON.stringify(
+  Array.from(colaboradoresSeleccionados)
+)
+});
     if (!result || !result.ok) {
       throw new Error(result?.message || "No se pudo generar el reporte.");
     }
