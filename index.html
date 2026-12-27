@@ -135,16 +135,36 @@ if(navigator.vibrate) navigator.vibrate(120);
   }catch(e){show(e.message,false);}
   finally{setTimeout(()=>busy=false,1800);}
 }
+
 async function refresh(){
-  try{
-    const r=await api({action:"summary"});
-    if(r.ok){
-      document.getElementById("total").textContent=r.total;
-      document.getElementById("open").textContent=r.open;
-      document.getElementById("closed").textContent=r.closed;
+  const btn = document.getElementById("refresh");
+
+  btn.disabled = true;
+  btn.textContent = "ACTUALIZANDO...";
+
+  try {
+    const r = await api({action:"summary"});
+
+    if (!r || !r.ok) {
+      throw new Error(r?.message || "El servidor no pudo generar el resumen.");
     }
-  }catch(e){console.warn(e);}
+
+    document.getElementById("total").textContent = r.total ?? 0;
+    document.getElementById("open").textContent = r.open ?? 0;
+    document.getElementById("closed").textContent = r.closed ?? 0;
+
+    console.log("Resumen actualizado:", r);
+
+  } catch(e) {
+    show("ERROR AL ACTUALIZAR RESUMEN: " + e.message, false);
+    console.error("Error del resumen:", e);
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "ACTUALIZAR RESUMEN";
+  }
 }
+
 document.getElementById("start").onclick=async()=>{
   try{
     if(!window.Html5Qrcode) throw new Error("No se pudo cargar el lector QR. Revisa internet.");
