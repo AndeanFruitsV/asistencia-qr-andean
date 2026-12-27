@@ -155,16 +155,45 @@
   </button>
 </div>
 
-<div id="contadorColaboradores" style="margin:8px 0;">
-  0 colaboradores seleccionados
+
+<button type="button" id="toggleColaboradores" class="secondary">
+  SELECCIONAR COLABORADORES (0)
+</button>
+
+<div id="panelColaboradores" style="display:none; margin-top:12px;">
+
+  <input
+    type="text"
+    id="buscarColaborador"
+    placeholder="Buscar por nombre o DNI..."
+  >
+
+  <div style="display:flex; gap:8px; margin:10px 0;">
+    <button type="button" id="seleccionarTodos">
+      TODOS
+    </button>
+
+    <button type="button" id="limpiarSeleccion">
+      LIMPIAR
+    </button>
+  </div>
+
+  <div
+    id="contadorColaboradores"
+    style="margin:8px 0; font-size:13px;"
+  >
+    0 colaboradores seleccionados
+  </div>
+
+  <div
+    id="listaColaboradores"
+    style="max-height:220px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:10px;"
+  >
+    Cargando colaboradores...
+  </div>
+
 </div>
 
-<div
-  id="listaColaboradores"
-  style="max-height:250px; overflow-y:auto; border:1px solid #ccc; padding:10px; border-radius:8px;"
->
-  Cargando colaboradores...
-</div>
     <button id="downloadReport">OBTENER REPORTE</button>
     <div id="reportStatus" class="muted" style="margin-top:12px;text-align:center"></div>
   </section>
@@ -346,6 +375,14 @@ document.getElementById("stop").onclick=async()=>{
 document.getElementById("manual").onclick=()=>register(document.getElementById("dni").value);
 document.getElementById("refresh").onclick=refresh;
   let colaboradoresDisponibles = [];
+  document.getElementById("toggleColaboradores")
+  .addEventListener("click", () => {
+    const panel = document.getElementById("panelColaboradores");
+
+    const abierto = panel.style.display !== "none";
+
+    panel.style.display = abierto ? "none" : "block";
+  });
 let colaboradoresSeleccionados = new Set();
 
 async function cargarColaboradores() {
@@ -427,6 +464,10 @@ function actualizarContadorColaboradores() {
   contador.textContent =
     colaboradoresSeleccionados.size +
     " colaboradores seleccionados";
+
+  document.getElementById("toggleColaboradores").textContent =
+    "SELECCIONAR COLABORADORES (" +
+    colaboradoresSeleccionados.size + ")";
 }
 
 document.getElementById("buscarColaborador")
