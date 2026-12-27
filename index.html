@@ -36,7 +36,16 @@
   gap:10px;
 }.stat{flex:1;background:#f0f5f1;padding:13px;border-radius:12px}
     .stat strong{display:block;font-size:25px;color:#176b46}
-    input{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:10px;font-size:16px;margin:8px 0}
+    input, select{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5ce;
+  border-radius:10px;
+  font-size:16px;
+  margin:8px 0;
+  background:white;
+  color:#17231d;
+}
     footer{text-align:center;color:#6c786f;font-size:12px;padding:20px}
   </style>
   <script src="https://unpkg.com/html5-qrcode"></script>
@@ -67,6 +76,32 @@
 </div>
     </div>
     <button class="secondary" id="refresh">ACTUALIZAR RESUMEN</button>
+  </section>
+    <section class="card">
+    <h2>Descargar reportes de asistencia</h2>
+    <p class="muted">Selecciona el periodo, la categoría y el formato del reporte.</p>
+
+    <label for="reportStart"><strong>Fecha inicial</strong></label>
+    <input type="date" id="reportStart">
+
+    <label for="reportEnd"><strong>Fecha final</strong></label>
+    <input type="date" id="reportEnd">
+
+    <label for="reportCategory"><strong>Categoría</strong></label>
+    <select id="reportCategory">
+      <option value="AMBOS">AMBOS</option>
+      <option value="OPERARIOS">OPERARIOS</option>
+      <option value="EMPLEADOS">EMPLEADOS</option>
+    </select>
+
+    <label for="reportFormat"><strong>Formato del archivo</strong></label>
+    <select id="reportFormat">
+      <option value="PDF">PDF</option>
+      <option value="EXCEL">EXCEL</option>
+    </select>
+
+    <button id="downloadReport">DESCARGAR REPORTE</button>
+    <div id="reportStatus" class="muted" style="margin-top:12px;text-align:center"></div>
   </section>
   <section class="card">
     <h2>Prueba manual de DNI</h2>
@@ -245,6 +280,68 @@ document.getElementById("stop").onclick=async()=>{
 };
 document.getElementById("manual").onclick=()=>register(document.getElementById("dni").value);
 document.getElementById("refresh").onclick=refresh;
+  async function downloadReport() {
+  const btn = document.getElementById("downloadReport");
+  const status = document.getElementById("reportStatus");
+
+  const startDate = document.getElementById("reportStart").value;
+  const endDate = document.getElementById("reportEnd").value;
+  const category = document.getElementById("reportCategory").value;
+  const format = document.getElementById("reportFormat").value;
+
+  if (!startDate || !endDate) {
+    status.textContent = "Selecciona ambas fechas.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "GENERANDO REPORTE...";
+  status.textContent = "Procesando información...";
+
+  try {
+    const result = await api({
+      action: "report",
+      startDate,
+      endDate,
+      category,
+      format
+    });
+
+    if (!result || !result.ok) {
+      throw new Error(result?.message || "No se pudo generar el reporte.");
+    }
+
+    const binary = atob(result.base64);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+
+    const blob = new Blob([bytes], { type: result.mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = result.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+    status.textContent =
+      "Reporte generado correctamente. Registros: " + result.total;
+
+  } catch (error) {
+    status.textContent = "ERROR: " + error.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "DESCARGAR REPORTE";
+  }
+}
+
+document.getElementById("downloadReport").onclick = downloadReport;
 setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleString("es-PE"),1000);
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 refresh();
