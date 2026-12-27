@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#163b2c">
+  <title>Asistencia QR</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{font-family:Arial,sans-serif;color:#17231d;background:#f3f6f4}
+    *{box-sizing:border-box} body{margin:0}
+    header{background:#163b2c;color:white;padding:20px}
+    main{max-width:650px;margin:20px auto;padding:0 14px}
+    .card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 12px #10251a12}
+    h1{font-size:21px;margin:0 0 6px} h2{font-size:17px;margin:0 0 12px}
+    .muted{color:#64736a;font-size:13px}
+    button{border:0;border-radius:12px;padding:13px 16px;font-weight:700;background:#176b46;color:white;width:100%;font-size:15px}
+    button.secondary{background:#e7eee9;color:#173d2b;margin-top:8px}
+    #reader{width:100%;max-width:480px;margin:auto}
+    #status{padding:13px;border-radius:10px;background:#eef4f0;margin-top:12px;min-height:48px}
+    .stats{display:flex;gap:10px}.stat{flex:1;background:#f0f5f1;padding:13px;border-radius:12px}
+    .stat strong{display:block;font-size:25px;color:#176b46}
+    input{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:10px;font-size:16px;margin:8px 0}
+    footer{text-align:center;color:#6c786f;font-size:12px;padding:20px}
+  </style>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+<header>
+  <h1>CONTROL DE ASISTENCIA QR</h1>
+  <div id="clock" class="muted" style="color:#d5e5dc">Cargando hora…</div>
+</header>
+<main>
+  <section class="card">
+    <h2>Escanear fotocheck</h2>
+    <p class="muted">El sistema identificará al trabajador mediante el DNI contenido en su QR.</p>
+    <div id="reader"></div>
+    <button id="start">INICIAR ESCÁNER</button>
+    <button id="stop" class="secondary" style="display:none">DETENER CÁMARA</button>
+    <div id="status">Listo para iniciar.</div>
+  </section>
+  <section class="card">
+    <h2>Resumen de hoy</h2>
+    <div class="stats">
+      <div class="stat"><strong id="total">—</strong><span class="muted">Jornadas iniciadas</span></div>
+      <div class="stat"><strong id="open">—</strong><span class="muted">En curso</span></div>
+      <div class="stat"><strong id="closed">—</strong><span class="muted">Cerradas</span></div>
+    </div>
+    <button class="secondary" id="refresh">ACTUALIZAR RESUMEN</button>
+  </section>
+  <section class="card">
+    <h2>Prueba manual de DNI</h2>
+    <p class="muted">Solo para pruebas del administrador.</p>
+    <input id="dni" inputmode="numeric" maxlength="12" placeholder="Ingrese DNI del trabajador">
+    <button id="manual">REGISTRAR PRUEBA</button>
+  </section>
+</main>
+<footer>Prototipo inicial · Requiere conexión a internet</footer>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzfutAjbSaJAGuFtzvsY-6V_IeLIqJ-ZRWE-DMIG9oNPhZRfCgnJXSTT2IdyGKerU7b/exec";
+let scanner = null, busy = false;
+
+function show(message, ok=true){
+  const el=document.getElementById("status");
+  el.textContent=message;
+  el.style.background=ok?"#eaf5ee":"#fff0ed";
+  el.style.color=ok?"#175b37":"#9b2c1f";
+}
+function extractDni(raw){
+  const digits=String(raw||"").replace(/\D/g,"");
+  const match=digits.match(/\d{8}/);
+  return match?match[0]:null;
+}
+function api(params){
+  return new Promise((resolve,reject)=>{
+    if(API_URL.includes("PEGAR_URL")) return reject(new Error("Falta configurar la URL de Apps Script."));
+    const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+    const script=document.createElement("script");
+    const timeout=setTimeout(()=>{cleanup();reject(new Error("Tiempo de espera agotado."));},15000);
+    function cleanup(){clearTimeout(timeout);delete window[cb];script.remove();}
+    window[cb]=(data)=>{cleanup();resolve(data);};
+    const query=new URLSearchParams({...params,callback:cb});
+    script.src=API_URL+"?"+query.toString();
+    script.onerror=()=>{cleanup();reject(new Error("No se pudo conectar con el servidor."));};
+    document.body.appendChild(script);
+  });
+}
+async function register(raw){
+  if(busy)return;
+  busy=true;
+  try{
+    const dni=extractDni(raw);
+    if(!dni) throw new Error("No se encontró un DNI de 8 dígitos en el QR.");
+    show("Procesando DNI "+dni+"…");
+    const result=await api({action:"scan",dni});
+    if(!result.ok) throw new Error(result.message||"No se pudo registrar.");
+    show(result.name+" — "+result.event+" — "+result.time,true);
+    await refresh();
+    if(navigator.vibrate) navigator.vibrate(120);
+  }catch(e){show(e.message,false);}
+  finally{setTimeout(()=>busy=false,1800);}
+}
+async function refresh(){
+  try{
+    const r=await api({action:"summary"});
+    if(r.ok){
+      document.getElementById("total").textContent=r.total;
+      document.getElementById("open").textContent=r.open;
+      document.getElementById("closed").textContent=r.closed;
+    }
+  }catch(e){console.warn(e);}
+}
+document.getElementById("start").onclick=async()=>{
+  try{
+    if(!window.Html5Qrcode) throw new Error("No se pudo cargar el lector QR. Revisa internet.");
+    scanner=new Html5Qrcode("reader");
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},
+      text=>{register(text);},()=>{});
+    document.getElementById("start").style.display="none";
+    document.getElementById("stop").style.display="block";
+    show("Cámara activa. Acerca el fotocheck al recuadro.");
+  }catch(e){show("No se pudo iniciar la cámara: "+e.message,false);}
+};
+document.getElementById("stop").onclick=async()=>{
+  if(scanner){await scanner.stop();scanner.clear();scanner=null;}
+  document.getElementById("start").style.display="block";
+  document.getElementById("stop").style.display="none";
+  show("Escáner detenido.");
+};
+document.getElementById("manual").onclick=()=>register(document.getElementById("dni").value);
+document.getElementById("refresh").onclick=refresh;
+setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleString("es-PE"),1000);
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+refresh();
+</script>
+</body>
+</html>
