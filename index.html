@@ -214,6 +214,57 @@
     <input id="dni" inputmode="numeric" maxlength="12" placeholder="Ingrese DNI del trabajador">
     <button id="manual">REGISTRAR PRUEBA</button>
   </section>
+  <section class="card">
+  <h2>Gestión de personal</h2>
+  <p class="muted">Registro de nuevos colaboradores.</p>
+  <button type="button" id="abrirRegistro">
+    REGISTRAR COLABORADOR
+  </button>
+  <div id="formularioRegistro" style="display:none; margin-top:18px;">
+
+  <h3>Nuevo colaborador</h3>
+
+  <label>DNI</label>
+  <input type="text" id="nuevoDNI"
+         placeholder="Ingrese DNI"
+         maxlength="8"
+         inputmode="numeric">
+
+  <label>Nombres y apellidos</label>
+  <input type="text" id="nuevoNombre"
+         placeholder="Nombre completo">
+
+  <label>Categoría</label>
+  <select id="nuevaCategoria">
+    <option value="">Seleccione categoría</option>
+    <option value="OPERARIO">OPERARIO</option>
+    <option value="EMPLEADO">EMPLEADO</option>
+  </select>
+
+  <label>Área</label>
+  <input type="text" id="nuevaArea"
+         placeholder="Área de trabajo">
+
+  <label>Turno</label>
+  <select id="nuevoTurno">
+    <option value="">Seleccione turno</option>
+    <option value="TURNO I">TURNO I</option>
+    <option value="TURNO II">TURNO II</option>
+    <option value="EMPLEADO">EMPLEADO</option>
+  </select>
+
+  <button type="button" id="guardarColaborador">
+    GUARDAR COLABORADOR
+  </button>
+
+  <button type="button" id="cancelarRegistro" class="secondary">
+    CANCELAR
+  </button>
+
+  <div id="mensajeRegistro" class="muted"></div>
+
+</div>
+</section>
 </main>
 <footer>En desarrollo · Requiere conexión a internet</footer>
 <script>
@@ -603,6 +654,80 @@ document.getElementById("downloadReport").onclick = downloadReport;
 setInterval(()=>document.getElementById("clock").textContent=new Date().toLocaleString("es-PE"),1000);
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 refresh();
+  // ABRIR FORMULARIO DE REGISTRO
+document.getElementById("abrirRegistro").addEventListener("click", function() {
+  document.getElementById("formularioRegistro").style.display = "block";
+  document.getElementById("nuevoDNI").focus();
+});
+
+// CERRAR FORMULARIO
+document.getElementById("cancelarRegistro").addEventListener("click", function() {
+  document.getElementById("formularioRegistro").style.display = "none";
+
+  document.getElementById("nuevoDNI").value = "";
+  document.getElementById("nuevoNombre").value = "";
+  document.getElementById("nuevaCategoria").value = "";
+  document.getElementById("nuevaArea").value = "";
+  document.getElementById("nuevoTurno").value = "";
+  document.getElementById("mensajeRegistro").textContent = "";
+});
+  // GUARDAR NUEVO COLABORADOR
+document.getElementById("guardarColaborador").addEventListener("click", function() {
+
+  const dni = document.getElementById("nuevoDNI").value.trim();
+  const nombre = document.getElementById("nuevoNombre").value.trim();
+  const categoria = document.getElementById("nuevaCategoria").value;
+  const area = document.getElementById("nuevaArea").value.trim();
+  const turno = document.getElementById("nuevoTurno").value;
+
+  const mensaje = document.getElementById("mensajeRegistro");
+  const boton = document.getElementById("guardarColaborador");
+
+  if (!dni || !nombre || !categoria || !area || !turno) {
+    mensaje.textContent = "Completa todos los campos.";
+    return;
+  }
+
+  if (!/^\d{8}$/.test(dni)) {
+    mensaje.textContent = "El DNI debe tener 8 dígitos.";
+    return;
+  }
+
+  boton.disabled = true;
+  mensaje.textContent = "Registrando colaborador...";
+
+  api({
+    action: "registrarColaborador",
+    dni: dni,
+    nombre: nombre,
+    categoria: categoria,
+    area: area,
+    turno: turno
+  })
+  .then(function(res) {
+
+    if (!res.ok) {
+      mensaje.textContent = res.message || "No se pudo registrar.";
+      return;
+    }
+
+    mensaje.textContent = "¡Colaborador registrado correctamente!";
+
+    document.getElementById("nuevoDNI").value = "";
+    document.getElementById("nuevoNombre").value = "";
+    document.getElementById("nuevaCategoria").value = "";
+    document.getElementById("nuevaArea").value = "";
+    document.getElementById("nuevoTurno").value = "";
+
+  })
+  .catch(function(error) {
+    mensaje.textContent = "Error de conexión. Intenta nuevamente.";
+  })
+  .finally(function() {
+    boton.disabled = false;
+  });
+
+});
 </script>
 </body>
 </html>
