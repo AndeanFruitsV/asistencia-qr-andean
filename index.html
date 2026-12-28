@@ -103,6 +103,12 @@
     <div id="status">Listo para iniciar.</div>
   </section>
   <section class="card">
+    <h2>Marcacion Manual de DNI</h2>
+    <p class="muted">Registre el numero de DNI del colaborador</p>
+    <input id="dni" inputmode="numeric" maxlength="12" placeholder="Ingrese DNI del trabajador">
+    <button id="manual">REGISTRAR MARCACION</button>
+  </section>
+  <section class="card">
     <h2>Resumen de hoy</h2>
     <div class="stats">
       <div class="stat"><strong id="total">—</strong><span class="muted">Jornadas iniciadas</span></div>
@@ -202,17 +208,10 @@
   >
     Cargando colaboradores...
   </div>
-
+  
 </div>
-
     <button id="downloadReport">OBTENER REPORTE</button>
     <div id="reportStatus" class="muted" style="margin-top:12px;text-align:center"></div>
-  </section>
-  <section class="card">
-    <h2>Prueba manual de DNI</h2>
-    <p class="muted">Solo para pruebas del administrador.</p>
-    <input id="dni" inputmode="numeric" maxlength="12" placeholder="Ingrese DNI del trabajador">
-    <button id="manual">REGISTRAR PRUEBA</button>
   </section>
   <section class="card">
   <h2>Gestión de personal</h2>
