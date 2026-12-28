@@ -121,6 +121,57 @@
     </div>
     <button class="secondary" id="refresh">ACTUALIZAR RESUMEN</button>
   </section>
+  <section class="card">
+  <h2>Gestión de personal</h2>
+  <p class="muted">Registro de nuevos colaboradores.</p>
+  <button type="button" id="abrirRegistro">
+    REGISTRAR COLABORADOR
+  </button>
+  <div id="formularioRegistro" style="display:none; margin-top:18px;">
+
+  <h3>Nuevo colaborador</h3>
+
+  <label>DNI</label>
+  <input type="text" id="nuevoDNI"
+         placeholder="Ingrese DNI"
+         maxlength="8"
+         inputmode="numeric">
+
+  <label>Nombres y apellidos</label>
+  <input type="text" id="nuevoNombre"
+         placeholder="Nombre completo">
+
+  <label>Categoría</label>
+  <select id="nuevaCategoria">
+    <option value="">Seleccione categoría</option>
+    <option value="OPERARIO">OPERARIO</option>
+    <option value="EMPLEADO">EMPLEADO</option>
+  </select>
+
+  <label>Área</label>
+  <input type="text" id="nuevaArea"
+         placeholder="Área de trabajo">
+
+  <label>Turno</label>
+  <select id="nuevoTurno">
+    <option value="">Seleccione turno</option>
+    <option value="TURNO I">TURNO I</option>
+    <option value="TURNO II">TURNO II</option>
+    <option value="EMPLEADO">EMPLEADO</option>
+  </select>
+
+  <button type="button" id="guardarColaborador">
+    GUARDAR COLABORADOR
+  </button>
+
+  <button type="button" id="cancelarRegistro" class="secondary">
+    CANCELAR
+  </button>
+
+  <div id="mensajeRegistro" class="muted"></div>
+
+</div>
+</section>
     <section class="card">
     <h2>Descargar reportes de asistencia</h2>
     <p class="muted">Selecciona el periodo, la categoría y el formato del reporte.</p>
@@ -213,59 +264,8 @@
     <button id="downloadReport">OBTENER REPORTE</button>
     <div id="reportStatus" class="muted" style="margin-top:12px;text-align:center"></div>
   </section>
-  <section class="card">
-  <h2>Gestión de personal</h2>
-  <p class="muted">Registro de nuevos colaboradores.</p>
-  <button type="button" id="abrirRegistro">
-    REGISTRAR COLABORADOR
-  </button>
-  <div id="formularioRegistro" style="display:none; margin-top:18px;">
-
-  <h3>Nuevo colaborador</h3>
-
-  <label>DNI</label>
-  <input type="text" id="nuevoDNI"
-         placeholder="Ingrese DNI"
-         maxlength="8"
-         inputmode="numeric">
-
-  <label>Nombres y apellidos</label>
-  <input type="text" id="nuevoNombre"
-         placeholder="Nombre completo">
-
-  <label>Categoría</label>
-  <select id="nuevaCategoria">
-    <option value="">Seleccione categoría</option>
-    <option value="OPERARIO">OPERARIO</option>
-    <option value="EMPLEADO">EMPLEADO</option>
-  </select>
-
-  <label>Área</label>
-  <input type="text" id="nuevaArea"
-         placeholder="Área de trabajo">
-
-  <label>Turno</label>
-  <select id="nuevoTurno">
-    <option value="">Seleccione turno</option>
-    <option value="TURNO I">TURNO I</option>
-    <option value="TURNO II">TURNO II</option>
-    <option value="EMPLEADO">EMPLEADO</option>
-  </select>
-
-  <button type="button" id="guardarColaborador">
-    GUARDAR COLABORADOR
-  </button>
-
-  <button type="button" id="cancelarRegistro" class="secondary">
-    CANCELAR
-  </button>
-
-  <div id="mensajeRegistro" class="muted"></div>
-
-</div>
-</section>
 </main>
-<footer>En desarrollo · Requiere conexión a internet</footer>
+<footer>Prueba - Desarrollado por Steven Ramos · Requiere conexión a internet</footer>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbzfutAjbSaJAGuFtzvsY-6V_IeLIqJ-ZRWE-DMIG9oNPhZRfCgnJXSTT2IdyGKerU7b/exec";
 let scanner = null, busy = false;
