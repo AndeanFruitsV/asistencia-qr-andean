@@ -109,18 +109,34 @@
     <button id="manual">REGISTRAR MARCACION</button>
   </section>
   <section class="card">
-    <h2>Resumen de hoy</h2>
-    <div class="stats">
-      <div class="stat"><strong id="total">—</strong><span class="muted">Jornadas iniciadas</span></div>
-      <div class="stat"><strong id="open">—</strong><span class="muted">En curso</span></div>
-      <div class="stat"><strong id="closed">—</strong><span class="muted">Cerradas</span></div>
-      <div class="stat">
-  <strong id="inPlant">0</strong>
-  <span class="muted">Personal en planta</span>
+
+<h2>Resumen de hoy</h2>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="inPlant">—</strong>
+    <span class="muted">En planta</span>
+  </div>
+
+  <div class="stat">
+    <strong id="inBreak">—</strong>
+    <span class="muted">En refrigerio</span>
+  </div>
+
+  <div class="stat">
+    <strong id="turnoI">—</strong>
+    <span class="muted">Turno I</span>
+  </div>
+
+  <div class="stat">
+    <strong id="turnoII">—</strong>
+    <span class="muted">Turno II</span>
+  </div>
 </div>
-    </div>
-    <button class="secondary" id="refresh">ACTUALIZAR RESUMEN</button>
-  </section>
+
+<button class="secondary" id="refresh">ACTUALIZAR RESUMEN</button>
+</section>
+
   <section class="card">
   <h2>Gestión de personal</h2>
   <p class="muted">Registro de nuevos colaboradores.</p>
@@ -397,13 +413,10 @@ async function refresh(){
     if (!r || !r.ok) {
       throw new Error(r?.message || "El servidor no pudo generar el resumen.");
     }
-
-    document.getElementById("total").textContent = r.total ?? 0;
-    document.getElementById("open").textContent = r.open ?? 0;
-    document.getElementById("closed").textContent = r.closed ?? 0;
-    document.getElementById("inPlant").textContent = r.inPlant ?? 0;
-    console.log("Resumen actualizado:", r);
-
+document.getElementById("inPlant").textContent = r.enPlanta ?? 0;
+document.getElementById("inBreak").textContent = r.enRefrigerio ?? 0;
+document.getElementById("turnoI").textContent = r.turnoI ?? 0;
+document.getElementById("turnoII").textContent = r.turnoII ?? 0;
   } catch(e) {
     show("ERROR AL ACTUALIZAR RESUMEN: " + e.message, false);
     console.error("Error del resumen:", e);
