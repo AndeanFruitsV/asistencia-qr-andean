@@ -188,6 +188,28 @@
 
 </div>
 </section>
+<section class="card" id="pantallaReportes" style="display:none;">
+  <button type="button" id="volverInicio" class="secondary">
+  VOLVER AL INICIO
+</button>
+  
+  <h2>Reportes de asistencia</h2>
+
+  <button type="button" id="abrirReportes">
+    DESCARGAR REPORTES DE ASISTENCIA
+  </button>
+
+  <div id="accesoReportes" style="display:none;">
+    <label>Contraseña</label>
+    <input type="password" id="claveReportes" placeholder="Ingrese contraseña">
+
+    <button type="button" id="ingresarReportes">
+      INGRESAR
+    </button>
+
+    <div id="errorClaveReportes"></div>
+  </div>
+</section>
     <section class="card">
     <h2>Descargar reportes de asistencia</h2>
     <p class="muted">Selecciona el periodo, la categoría y el formato del reporte.</p>
@@ -739,6 +761,36 @@ document.getElementById("guardarColaborador").addEventListener("click", function
     boton.disabled = false;
   });
 
+});
+
+// ACCESO PROTEGIDO A REPORTES
+document.getElementById("abrirReportes").addEventListener("click", function() {
+  document.getElementById("accesoReportes").style.display = "block";
+  document.getElementById("claveReportes").focus();
+});
+
+// VALIDAR CONTRASEÑA
+document.getElementById("ingresarReportes").addEventListener("click", function() {
+  const clave = document.getElementById("claveReportes").value;
+  const error = document.getElementById("errorClaveReportes");
+
+  if (clave === "1010") {
+    document.getElementById("accesoReportes").style.display = "none";
+    document.getElementById("pantallaReportes").style.display = "block";
+    document.getElementById("claveReportes").value = "";
+    error.textContent = "";
+  } else {
+    error.textContent = "Contraseña incorrecta.";
+    document.getElementById("claveReportes").value = "";
+  }
+});
+
+// VOLVER AL INICIO
+document.getElementById("volverInicio").addEventListener("click", function() {
+  document.getElementById("pantallaReportes").style.display = "none";
+  document.getElementById("accesoReportes").style.display = "none";
+  document.getElementById("claveReportes").value = "";
+  document.getElementById("errorClaveReportes").textContent = "";
 });
 </script>
 </body>
