@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "asistencia-qr-v7.1";
+const CACHE_NAME = "asistencia-qr-v8.0";
 
 const ARCHIVOS = [
   "./",
